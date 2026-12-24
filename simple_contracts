@@ -1,0 +1,27 @@
+/* 
+Contratos de manutenção simples:
+*/
+SELECT contract_num,
+               
+       ROUND (contract_value*12
+             - SUM(CASE WHEN mainten_type = 'preventive'
+                 THEN TIMESTAMPDIFF(MINUTE, entry_time, exit_time) / 60
+                 ELSE 0 END) * AVG(DISTINCT tech_hourly_rate_eur), 2) as anual_profit,
+
+        ROUND(MEDIAN(contract_value*12
+             - SUM(CASE WHEN mainten_type = 'preventive'
+                 THEN TIMESTAMPDIFF(MINUTE, entry_time, exit_time) / 60
+                 ELSE 0 END) * AVG(DISTINCT tech_hourly_rate_eur)) OVER (), 2) as med_anual_profit
+
+
+FROM maintenance_interventions_v_10
+WHERE contract_type = 'simple'
+GROUP BY contract_num, contract_value
+ORDER BY anual_profit
+
+
+/* 
+
+Todos os contratos de manutenção simples apresentam lucro apesar de alguns estarem bastante longe da mediana de lucro anual
+
+*/
