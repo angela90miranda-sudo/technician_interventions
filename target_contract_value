@@ -1,0 +1,33 @@
+/*
+Em caso de renegociação dos contratos com lucro negativo, qual seria o valor minimo para alcaçar o breakheaven?*/
+
+SELECT contract_num,
+       
+       COUNT(mainten_type='corrective') as num_breakdowns,
+        
+       ROUND (contract_value*12 - SUM (mat_cost) - SUM(CASE WHEN mainten_type = 'corrective'
+                 THEN TIMESTAMPDIFF(MINUTE, entry_time, exit_time) / 60
+                 ELSE 0 END) * AVG(DISTINCT tech_hourly_rate_eur)
+             - SUM(CASE WHEN mainten_type = 'preventive'
+                 THEN TIMESTAMPDIFF(MINUTE, entry_time, exit_time) / 60
+                 ELSE 0 END) * AVG(DISTINCT tech_hourly_rate_eur), 2) as anual_profit,
+
+        contract_value,
+
+        ROUND ((SUM (mat_cost) + SUM(CASE WHEN mainten_type = 'corrective'
+                 THEN TIMESTAMPDIFF(MINUTE, entry_time, exit_time) / 60
+                 ELSE 0 END) * AVG(DISTINCT tech_hourly_rate_eur)
+             + SUM(CASE WHEN mainten_type = 'preventive'
+                 THEN TIMESTAMPDIFF(MINUTE, entry_time, exit_time) / 60
+                 ELSE 0 END) * AVG(DISTINCT tech_hourly_rate_eur)) / 12, 2) as target_contract_value
+
+
+FROM maintenance_interventions_v_10
+WHERE contract_type = 'complete'
+GROUP BY contract_num, contract_value
+HAVING anual_profit < 0
+ORDER BY anual_profit
+
+/*
+Em alguns contratos a negociação de valor pode ser dificil devido à grande disparidade entre  o valor do contrato atual e o valor desejado.
+/*
