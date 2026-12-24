@@ -21,3 +21,13 @@ FROM maintenance_interventions_v_10
 WHERE contract_type = 'complete'
 GROUP BY contract_num, contract_value
 ORDER BY anual_profit
+
+
+/*
+There are 5 contracts showing negative profitability because, as they have "full maintenance", breakdowns are included in the maintenance contract fee and the customer does not pay extra for them.
+To solve this issue, it is suggested that the administrator make at least one of the following adjustments:
+- not renew the contract,
+- increase the contract value,
+- renegotiate the contract to a 'simple contract' so that interventions are paid for by the customer,
+- check with the technicians if it is possible to reduce the number of breakdowns and how
+*/
