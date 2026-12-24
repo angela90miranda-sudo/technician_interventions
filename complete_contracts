@@ -1,0 +1,23 @@
+/*
+	The Board of Directors has requested a profitability analysis of the maintenance contracts.
+	
+We will analyze simple maintenance contracts and full-service maintenance contracts separately due to the specific terms and nature of each contract
+
+/*
+
+	SELECT contract_num,
+       
+       COUNT(mainten_type='corrective') as num_breakdowns,
+        
+       ROUND (contract_value*12 - SUM (mat_cost) - SUM(CASE WHEN mainten_type = 'corrective'
+                 THEN TIMESTAMPDIFF(MINUTE, entry_time, exit_time) / 60
+                 ELSE 0 END) * AVG(DISTINCT tech_hourly_rate_eur)
+             - SUM(CASE WHEN mainten_type = 'preventive'
+                 THEN TIMESTAMPDIFF(MINUTE, entry_time, exit_time) / 60
+                 ELSE 0 END) * AVG(DISTINCT tech_hourly_rate_eur), 2) as anual_profit
+
+
+FROM maintenance_interventions_v_10
+WHERE contract_type = 'complete'
+GROUP BY contract_num, contract_value
+ORDER BY anual_profit
